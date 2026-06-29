@@ -1,0 +1,103 @@
+services:
+  discovery-service:
+    build:
+      context: ./discovery-service
+      dockerfile: Dockerfile
+    container_name: discovery-service
+    ports:
+      - "8761:8761"
+
+  gateway-service:
+    build:
+      context: ./gateway-service
+      dockerfile: Dockerfile
+    container_name: gateway-service
+    depends_on:
+      - discovery-service
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka
+    ports:
+      - "8080:8080"
+
+  usuarios-service:
+    build:
+      context: ./usuarios-service
+      dockerfile: Dockerfile
+    container_name: usuarios-service
+    depends_on:
+      - discovery-service
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka
+      SPRING_DATASOURCE_URL: jdbc:mysql://${DB_HOST:-host.docker.internal}:${DB_PORT:-3306}/usuarios_db
+      SPRING_DATASOURCE_USERNAME: ${DB_USER:-ms_user}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASS:-ms_pass_123}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8081:8081"
+
+  descuentos-service:
+    build:
+      context: ./descuentos-service
+      dockerfile: Dockerfile
+    container_name: descuentos-service
+    depends_on:
+      - discovery-service
+      - usuarios-service
+      - ubicaciones-service
+      - catalogos-service
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka
+      SPRING_DATASOURCE_URL: jdbc:mysql://${DB_HOST:-host.docker.internal}:${DB_PORT:-3306}/descuentos_db
+      SPRING_DATASOURCE_USERNAME: ${DB_USER:-ms_user}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASS:-ms_pass_123}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8082:8082"
+
+  ubicaciones-service:
+    build:
+      context: ./ubicaciones-service
+      dockerfile: Dockerfile
+    container_name: ubicaciones-service
+    depends_on:
+      - discovery-service
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka
+      SPRING_DATASOURCE_URL: jdbc:mysql://${DB_HOST:-host.docker.internal}:${DB_PORT:-3306}/ubicaciones_db
+      SPRING_DATASOURCE_USERNAME: ${DB_USER:-ms_user}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASS:-ms_pass_123}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8083:8083"
+
+  catalogos-service:
+    build:
+      context: ./catalogos-service
+      dockerfile: Dockerfile
+    container_name: catalogos-service
+    depends_on:
+      - discovery-service
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka
+      SPRING_DATASOURCE_URL: jdbc:mysql://${DB_HOST:-host.docker.internal}:${DB_PORT:-3306}/catalogos_db
+      SPRING_DATASOURCE_USERNAME: ${DB_USER:-ms_user}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASS:-ms_pass_123}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8084:8084"
+
+  integraciones-service:
+    build:
+      context: ./integraciones-service
+      dockerfile: Dockerfile
+    container_name: integraciones-service
+    depends_on:
+      - discovery-service
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka
+    ports:
+      - "8085:8085"

@@ -1,0 +1,71 @@
+spring:
+  application:
+    name: gateway-service
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: usuarios-service-api
+              uri: lb://usuarios-service
+              predicates:
+                - Path=/api/v1/usuarios/**
+            - id: usuarios-service-internal
+              uri: lb://usuarios-service
+              predicates:
+                - Path=/internal/v1/usuarios/**
+            - id: descuentos-service-api
+              uri: lb://descuentos-service
+              predicates:
+                - Path=/api/v1/descuentos/**
+            - id: descuentos-service-internal
+              uri: lb://descuentos-service
+              predicates:
+                - Path=/internal/v1/descuentos/**
+            - id: ubicaciones-service-api
+              uri: lb://ubicaciones-service
+              predicates:
+                - Path=/api/v1/ubicaciones/**
+            - id: ubicaciones-service-internal
+              uri: lb://ubicaciones-service
+              predicates:
+                - Path=/internal/v1/ubicaciones/**
+            - id: catalogos-service-api
+              uri: lb://catalogos-service
+              predicates:
+                - Path=/api/v1/catalogos/**
+            - id: catalogos-service-internal
+              uri: lb://catalogos-service
+              predicates:
+                - Path=/internal/v1/catalogos/**
+            - id: integraciones-service-api
+              uri: lb://integraciones-service
+              predicates:
+                - Path=/api/v1/integraciones/**
+            - id: integraciones-service-internal
+              uri: lb://integraciones-service
+              predicates:
+                - Path=/internal/v1/integraciones/**
+
+server:
+  port: 8080
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+    tryItOutEnabled: true
